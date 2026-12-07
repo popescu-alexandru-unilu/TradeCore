@@ -51,4 +51,10 @@ public class OrderTest{
         order.cancel();
         assertThrows(IllegalStateException.class, ()-> order.cancel());
     }
+    @Test
+    void shouldRejectInconsistentPersistedOrder(){
+       
+       
+        assertThrows(IllegalArgumentException.class,()-> Order.rehydrate(1L,2L,3L, OrderSide.BUY, BigDecimal.valueOf(100),BigDecimal.valueOf(10),BigDecimal.valueOf(40),OrderStatus.FILLED) );
+    }
 }
