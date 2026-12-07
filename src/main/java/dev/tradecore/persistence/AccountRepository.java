@@ -24,15 +24,7 @@ public boolean reserveFunds(Long accountId, BigDecimal amount){
     return rowsUpdated == 1;
 }
 public BigDecimal getAvailableBalance(Long accountId){
-  validateIdAccounts(accountId);
+    if(accountId == null || accountId <= 0)throw new IllegalArgumentException(" Invalid id");
    try{ return jdbc.queryForObject("SELECT balance-reserved FROM accounts WHERE id = ?", BigDecimal.class,accountId);}catch(EmptyResultDataAccessException e){throw new AccountNotFoundException(accountId);}
 }
-public boolean existsById(Long accountId){
-       validateIdAccounts(accountId);
-       Boolean idExists =jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM accounts WHERE id = ?)",Boolean.class,accountId);
-            return Boolean.TRUE.equals(idExists);
-    }
- private static void validateIdAccounts(Long accountId){
-      if(accountId == null || accountId <= 0)throw new IllegalArgumentException(" Invalid id");
- }   
 }

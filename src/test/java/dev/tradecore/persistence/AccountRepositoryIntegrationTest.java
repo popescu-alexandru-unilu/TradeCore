@@ -10,8 +10,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-@Testcontainers
 @SpringBootTest
+@Testcontainers
 public class AccountRepositoryIntegrationTest{
 @Autowired
 private AccountRepository repository;
