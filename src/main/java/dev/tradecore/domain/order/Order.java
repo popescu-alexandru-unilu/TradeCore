@@ -30,6 +30,37 @@ public final class Order{
     public static Order createOrder(Long id, Long accountId, Long instrumentId,OrderSide side,BigDecimal quantity, BigDecimal limitPrice){
         return new Order(id,accountId,instrumentId,side,quantity,limitPrice);
     }
+    public static Order rehydrate( Long id,
+    Long accountId,
+    Long instrumentId,
+    OrderSide side,
+    BigDecimal quantity,
+    BigDecimal limitPrice,
+    BigDecimal filledQuantity,
+    OrderStatus status){
+       
+        Order order = new Order(id, accountId, instrumentId, side, quantity, limitPrice);
+      if(filledQuantity == null || status == null)throw new IllegalArgumentException("Invalid persisted order state");
+      if(filledQuantity.signum() < 0 || filledQuantity.compareTo(quantity) > 0)throw new IllegalArgumentException("Invalid filled quantity");
+     boolean valid = switch(status){
+        case PENDING ->
+            filledQuantity.compareTo(BigDecimal.ZERO)== 0;
+        
+        case PARTIALLY_FILLED ->
+            filledQuantity.compareTo(BigDecimal.ZERO) > 0 && filledQuantity.compareTo(quantity) < 0;
+        
+        case FILLED ->
+            filledQuantity.compareTo(quantity) == 0;
+        
+        case CANCELLED ->
+            filledQuantity.compareTo(quantity)< 0;
+        
+      };
+      if(!valid){throw new IllegalArgumentException("Inconsistent order state");}
+        order.filledQuantity = filledQuantity;
+        order.status = status;
+      return order;
+    }
     private void validatePositiveAmount(BigDecimal quantity){
      if(quantity == null ||quantity.compareTo(BigDecimal.ZERO) <= 0 ){throw new IllegalArgumentException("Amount should not be 0 or null");}
 }
@@ -59,4 +90,11 @@ public void cancel(){
 }
 public OrderStatus getStatus(){return status;}
 public BigDecimal getFilledQuantity(){return filledQuantity;}
+public Long getId(){return id;}
+public Long getAccountId(){return accountId;}
+public Long getInstrumentId(){return instrumentId;}
+public OrderSide getSide(){return side;}
+public BigDecimal getQuantity(){return quantity;}
+public BigDecimal getLimitPrice(){return limitPrice;}
+
 }
