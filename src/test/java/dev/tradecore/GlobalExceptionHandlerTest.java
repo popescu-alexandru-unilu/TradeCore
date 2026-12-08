@@ -1,5 +1,10 @@
 package dev.tradecore;
-
+import dev.tradecore.api.order.CreateOrderRequest;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import jakarta.validation.Valid;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import dev.tradecore.api.error.GlobalExceptionHandler;
 import dev.tradecore.api.error.ResourceNotFoundException;
 import org.junit.jupiter.api.Test;
@@ -36,6 +41,11 @@ class GlobalExceptionHandlerTest {
         public String boom(){
             throw new IllegalStateException(" Something went wrong");
         }
+
+    @PostMapping("/api/test/body")
+        public String testBody(@Valid @RequestBody CreateOrderRequest request) {
+          return "ok";
+}
     }
 
     @Test
@@ -49,5 +59,16 @@ class GlobalExceptionHandlerTest {
     @Test
     void returns500WithoutLeakingDetails() throws Exception{
         mockMvc.perform(get("/api/test/boom")).andExpect(status().isInternalServerError()).andExpect(jsonPath("$.status").value(500)).andExpect(jsonPath("$.code").value("INTERNAL_SERVER_ERROR")).andExpect(jsonPath("$.path").value("/api/test/boom")).andExpect(jsonPath("$.message").value("Something went wrong"));
+    }
+ 
+     @Test 
+    void shouldReturn400ForUnknownOrderSide() throws Exception{
+        mockMvc.perform(post("/api/test/body").contentType(MediaType.APPLICATION_JSON).content("""
+          {"accountId": 1,
+                    "instrumentId": 1,
+                    "side": "BUY",
+                    "quantity": 10,
+                    "limitPrice": 1.00006 }
+        """)).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
 }
