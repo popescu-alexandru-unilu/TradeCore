@@ -29,10 +29,11 @@ public class OrderService{
     @Transactional
     public Long createOrder(CreateOrderCommand command){
          if(command == null)throw new IllegalArgumentException("Order command is required");
+         validatePrecision(command.quantity(), "quantity");
+        validatePrecision(command.limitPrice(), "limitPrice");
         validateIds(command.accountId());
         validateIds(command.instrumentId());
-        validatePrecision(command.quantity(), "quantity");
-        validatePrecision(command.limitPrice(), "limitPrice");
+        
         if(command.quantity() == null || command.quantity().signum() <= 0 )throw new IllegalArgumentException("Invalid quantity");
        
         if(command.limitPrice() == null || command.limitPrice().signum() <= 0 ) throw new IllegalArgumentException("Invalid limitPrice");

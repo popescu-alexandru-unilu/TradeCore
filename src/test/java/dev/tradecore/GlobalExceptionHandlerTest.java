@@ -62,7 +62,7 @@ class GlobalExceptionHandlerTest {
     }
  
      @Test 
-    void shouldReturn400ForUnknownOrderSide() throws Exception{
+    void shouldRejectPriceWithExcessivePrecision() throws Exception{
         mockMvc.perform(post("/api/test/body").contentType(MediaType.APPLICATION_JSON).content("""
           {"accountId": 1,
                     "instrumentId": 1,
