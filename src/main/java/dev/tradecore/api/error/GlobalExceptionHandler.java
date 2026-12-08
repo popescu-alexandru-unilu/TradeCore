@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
@@ -39,5 +40,10 @@ public class GlobalExceptionHandler {
         String message = ex.getBindingResult().getFieldErrors().stream().map(error -> error.getField() + ":" + error.getDefaultMessage()).collect(Collectors.joining(", "));
         ApiError errorApi =  new ApiError(400,"VALIDATION_ERROR", request.getRequestURI(),message);
         return ResponseEntity.badRequest().body(errorApi);
+    }
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> handleMalformedRequest(HttpMessageNotReadableException ex, HttpServletRequest request){
+        ApiError error = new ApiError(400,"BAD_REQUEST", request.getRequestURI(), "Invalid request body");
+        return ResponseEntity.badRequest().body(error);
     }
 }

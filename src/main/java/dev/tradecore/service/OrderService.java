@@ -5,7 +5,7 @@ import dev.tradecore.domain.order.Order;
 import dev.tradecore.exception.OrderNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import java.math.RoundingMode;
 import dev.tradecore.persistence.AccountRepository;
 import dev.tradecore.persistence.InstrumentRepository;
 import dev.tradecore.persistence.OrderRepository;
@@ -29,8 +29,11 @@ public class OrderService{
     @Transactional
     public Long createOrder(CreateOrderCommand command){
          if(command == null)throw new IllegalArgumentException("Order command is required");
+         validatePrecision(command.quantity(), "quantity");
+        validatePrecision(command.limitPrice(), "limitPrice");
         validateIds(command.accountId());
         validateIds(command.instrumentId());
+        
         if(command.quantity() == null || command.quantity().signum() <= 0 )throw new IllegalArgumentException("Invalid quantity");
        
         if(command.limitPrice() == null || command.limitPrice().signum() <= 0 ) throw new IllegalArgumentException("Invalid limitPrice");
@@ -43,7 +46,7 @@ public class OrderService{
         }
         if(command.side() == OrderSide.SELL){throw new IllegalArgumentException("SELL orders are not supported");}
        
-            BigDecimal requireFunds = command.quantity().multiply(command.limitPrice());
+            BigDecimal requireFunds = command.quantity().multiply(command.limitPrice()).setScale(4, RoundingMode.CEILING);
             boolean reserved = repoAcc.reserveFunds(command.accountId(),requireFunds);
             if(!reserved)throw new IllegalArgumentException("Insufficient funds");
         
@@ -63,4 +66,14 @@ public class OrderService{
     public Order getOrderById(Long orderId){
      return repoOrd.findById(orderId).orElseThrow(()-> new OrderNotFoundException(orderId) );
     }  
+private static void validatePrecision(BigDecimal value, String field) {
+    if (value.scale() > 4 ||
+        value.precision() - value.scale() > 15) {
+        throw new IllegalArgumentException(
+            field + " exceeds NUMERIC(19,4) precision"
+        );
+    }
+}
+
+    
 }
