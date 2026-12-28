@@ -6,7 +6,7 @@ TradeCore is a **simulation-only** brokerage backend and matching-engine learnin
 
 ## Mission
 
-Build a professional engineering portfolio demonstrating finance-domain modelling, Java backend development, data structures and algorithms, transaction correctness, concurrency, testing, and deployment.
+Build a professional engineering portfolio demonstrating finance-domain modelling, Java backend development, data structures and algorithms, transaction correctness, concurrency, testing, Kafka event-driven architecture, and an optional AWS deployment.
 
 ## Quick start
 
@@ -26,11 +26,13 @@ curl http://localhost:8080/api/health
 
 In IntelliJ: File > Open > select the project directory > load the Maven project > run TradeCoreApplication.
 
+**Kafka is planned for Stage 7, not yet implemented.** Develop against a local Kafka broker before considering Amazon MSK in AWS.
+
 ## Team workflow
 
 Every change follows **GitHub Issue -> feature branch -> code and tests -> pull request -> CI -> review -> squash merge**.
 
-See [Working agreement](CONTRIBUTING.md), [Roadmap](docs/ROADMAP.md), and [Architecture](docs/ARCHITECTURE.md).
+See [Working agreement](CONTRIBUTING.md), [Roadmap](docs/ROADMAP.md), [Architecture](docs/ARCHITECTURE.md), and [ADRs](docs/decisions/README.md).
 
 Latest implementation history: [TradeCore engineering handoff (7 Dec 2026)](docs/TRADECORE_HANDOFF_2026-12-07.md) and [TRADE-006 debugging log](docs/debugging/TRADE-006-bug-log.md). TRADE-006 work remains unmerged until its code PR and CI are complete.
 
@@ -40,6 +42,8 @@ Latest implementation history: [TradeCore engineering handoff (7 Dec 2026)](docs
 - Track ledger history for financial changes rather than blindly changing balances.
 - Assume HTTP retries and concurrent requests; design idempotency and consistency.
 - Start with an in-memory DSA engine, then introduce database boundaries.
+- Use PostgreSQL as the source of truth for financial state. The planned Kafka integration will deliver committed trade events using an outbox pattern.
+- Keep AWS resources, especially MSK, budget-controlled and disabled by default.
 - The project uses fictional market data and simulated balances only.
 
 ## Local PostgreSQL and Flyway (TRADE-005)
