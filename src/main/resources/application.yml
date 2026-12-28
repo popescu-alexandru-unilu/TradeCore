@@ -1,5 +1,15 @@
 spring:
   application:
     name: tradecore
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/tradecore
+    username: tradecore
+    password: ${POSTGRES_PASSWORD}
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
 server:
   port: 8080

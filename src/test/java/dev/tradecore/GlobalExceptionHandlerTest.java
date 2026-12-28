@@ -14,8 +14,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@Import({GlobalExceptionHandler.class, GlobalExceptionHandlerTest.TestController.class})
-@WebMvcTest
+@Import({
+    GlobalExceptionHandler.class,
+    GlobalExceptionHandlerTest.TestController.class
+})
+@WebMvcTest(GlobalExceptionHandlerTest.TestController.class)
 class GlobalExceptionHandlerTest {
     @Autowired
     private MockMvc mockMvc;
