@@ -53,7 +53,7 @@ public class OrderCreationIntegrationTest{
 SELECT reserved FROM accounts WHERE id = ?
 """, BigDecimal.class,accId);
 assertEquals(0,reserved.compareTo(BigDecimal.valueOf(200)));
-   
+    
 
     // 2. Insert instrument
 
@@ -68,5 +68,26 @@ assertEquals(0,reserved.compareTo(BigDecimal.valueOf(200)));
     // 7. Verify the saved order is PENDING
 
 
+}
+@Test
+void shouldRoundCashReservationUpwards(){
+     Long accId = jdbc.queryForObject("""
+    INSERT INTO accounts(balance,reserved) VALUES(?,?)
+    RETURNING id
+    """,Long.class,BigDecimal.valueOf(1000),BigDecimal.ZERO);
+    Long instrumentId = jdbc.queryForObject(""" 
+    INSERT INTO instruments(symbol,name) VALUES(?,?)
+    RETURNING id
+    """, Long.class,"TESTROUNDING", "RoundingTest");
+    CreateOrderCommand command = new CreateOrderCommand(  accId,
+        instrumentId,
+        OrderSide.BUY,
+        new BigDecimal("0.3333"),
+        new BigDecimal("0.3333"));
+   Long orderId = orderService.createOrder(command);
+    BigDecimal reserved = jdbc.queryForObject("""
+SELECT reserved FROM accounts WHERE id = ?
+""", BigDecimal.class,accId);
+assertEquals(0,reserved.compareTo(new BigDecimal("0.1111")));
 }
 }
