@@ -170,4 +170,46 @@ void shouldPersistTradeExecution(){
     }
 
 
+    @Test
+    void shouldRejectExecutionDeclaringDifferentInstrument() {
+        Long buyerId = jdbc.queryForObject("""
+            INSERT INTO accounts(balance, reserved)
+            VALUES (?, ?) RETURNING id
+            """, Long.class, BigDecimal.valueOf(10000), BigDecimal.ZERO);
+        Long sellerId = jdbc.queryForObject("""
+            INSERT INTO accounts(balance, reserved)
+            VALUES (?, ?) RETURNING id
+            """, Long.class, BigDecimal.valueOf(1500), BigDecimal.ZERO);
+        Long actualInstrumentId = jdbc.queryForObject("""
+            INSERT INTO instruments(symbol, name)
+            VALUES (?, ?) RETURNING id
+            """, Long.class, "TEST_DECLARED_A", "Actual Instrument");
+        Long declaredInstrumentId = jdbc.queryForObject("""
+            INSERT INTO instruments(symbol, name)
+            VALUES (?, ?) RETURNING id
+            """, Long.class, "TEST_DECLARED_B", "Wrong Instrument");
+
+        Long buyOrderId = jdbc.queryForObject("""
+            INSERT INTO orders(account_id, instrument_id, side, quantity, limit_price)
+            VALUES (?, ?, ?, ?, ?) RETURNING id
+            """, Long.class, buyerId, actualInstrumentId, OrderSide.BUY.name(),
+            BigDecimal.TEN, BigDecimal.valueOf(600));
+        Long sellOrderId = jdbc.queryForObject("""
+            INSERT INTO orders(account_id, instrument_id, side, quantity, limit_price)
+            VALUES (?, ?, ?, ?, ?) RETURNING id
+            """, Long.class, sellerId, actualInstrumentId, OrderSide.SELL.name(),
+            BigDecimal.TEN, BigDecimal.valueOf(550));
+
+        TradeExecution execution = new TradeExecution(
+            buyOrderId, sellOrderId, declaredInstrumentId,
+            BigDecimal.TEN, BigDecimal.valueOf(575), Instant.now());
+
+        assertThrows(IllegalArgumentException.class, () -> tradeRepository.save(execution));
+
+        Integer count = jdbc.queryForObject("""
+            SELECT COUNT(*) FROM trades
+            WHERE buy_order_id = ? AND sell_order_id = ?
+            """, Integer.class, buyOrderId, sellOrderId);
+        assertEquals(0, count);
+    }
 }

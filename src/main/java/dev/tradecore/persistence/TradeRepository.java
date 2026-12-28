@@ -24,6 +24,7 @@ public Trade save (TradeExecution execution){
     ON b.instrument_id = s.instrument_id
     WHERE b.id =?
     AND s.id = ?
+    AND b.instrument_id = ?
     AND b.side = 'BUY'
     AND s.side = 'SELL'
 
@@ -35,7 +36,8 @@ public Trade save (TradeExecution execution){
     execution.executionPrice(),
     Timestamp.from(execution.executedAt()),
     execution.buyOrderId(),
-    execution.sellOrderId()
+    execution.sellOrderId(),
+    execution.instrumentId()
 );
     return Trade.createTrade(tradeId,execution.buyOrderId(),execution.sellOrderId(), execution.quantity(),execution.executionPrice(),execution.executedAt());}catch(EmptyResultDataAccessException e){
         throw new IllegalArgumentException("Invalid trade execution: orders must exist, belong to the same instrument, and have BUY/SELL sides.",e);
