@@ -23,5 +23,11 @@ public static Order buyOrder(BigDecimal quantity){
            
     );
 }
+public static Order sellOrder(
+        Long id, BigDecimal quantity, BigDecimal price) {
+
+    return Order.createOrder(
+        id, 10L, 5L, OrderSide.SELL, quantity, price);
+}
 
 }
